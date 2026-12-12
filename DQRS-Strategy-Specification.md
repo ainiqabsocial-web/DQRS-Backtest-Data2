@@ -1,6 +1,6 @@
 # DQRS — Strategy Specification
 
-Status: documented from the user's confirmed strategy instructions and prior project decisions. This is a specification, NOT an executable/verified source-code file or a completed backtest report.
+Status: documented from the user's confirmed strategy instructions and prior project decisions. This is a specification, NOT a claim that the strategy or backtest engine has been fully validated.
 
 ## Instrument and chart
 - Market: XAUUSD (Gold).
@@ -12,42 +12,46 @@ Status: documented from the user's confirmed strategy instructions and prior pro
 1. Price breaks above the previous day's high (PDH).
 2. Price must sustain above the breakout level for one complete M1 candle.
 3. Wait for the first bearish (red) M1 candle after that sustained breakout.
-4. The immediately following M1 candle is the second red/confirmation candle.
-5. Trigger SELL as soon as the second red candle breaks the first red candle's low.
-6. Initial stop-loss: high of the first red candle.
+4. The immediately following M1 candle is the confirmation candle.
+5. Trigger SELL as soon as the confirmation candle breaks the first bearish candle's low.
+6. Initial stop-loss: high of the first bearish candle.
 
 ## BUY sequence (mirror of SELL)
 1. Price breaks below the previous day's low (PDL).
 2. Price must sustain below the breakout level for one complete M1 candle.
 3. Wait for the first bullish (green) M1 candle after that sustained breakout.
-4. The immediately following M1 candle is the second bullish/confirmation candle.
-5. Trigger BUY as soon as the second bullish candle breaks the first bullish candle's high.
+4. The immediately following M1 candle is the confirmation candle.
+5. Trigger BUY as soon as the confirmation candle breaks the first bullish candle's high.
 6. Initial stop-loss: low of the first bullish candle.
 
 ## User-confirmed implementation preferences
 - Keep the strategy pure to the user's logic. Do not add ATR or unrelated indicators/filters.
-- User requested one setup / one trade per day for the relevant backtest workflow.
-- Include adjustable initial SL and trailing-SL settings as inputs.
-- Trailing stop should be able to follow a favorable move and protect open profit; exact trailing formula/step must be taken from the agreed code or explicitly confirmed, not guessed.
+- One setup / one filled trade per day for the relevant backtest workflow.
+- Include adjustable initial SL and trailing-SL settings as inputs where applicable.
+- Trailing stop should follow a favorable move and protect open profit; exact formula/step must be confirmed or clearly labelled as an experiment, not guessed.
 - Re-entry protection: after an SL or trailing SL is hit, do not take another entry from the same PDH/PDL level if price later breaks that same level again.
-- User discussed testing hybrid SL and trailing/risk-reward trailing behavior; preserve those as experiment variants, not as silently merged baseline rules.
+- User discussed hybrid SL and RR/risk-reward trailing behavior, including very large R multiples. Keep these as separate experiment variants, not silently merged into baseline.
 - No trading session restriction has been confirmed.
 
 ## Backtest/data notes
 - Intended data: XAUUSD M1 OHLC CSV covering 2024–2026, stored in this repository.
-- Keep the CSV unchanged. Store code, documentation, and result files separately.
+- Keep the original CSV unchanged. Store code, documentation, and results separately.
 - A reproducible test must state spread, commission, slippage, timezone/day-boundary, position sizing, and intrabar fill assumptions.
-- If a single M1 candle touches both entry trigger and invalidation/SL levels, define a conservative execution rule or use lower-timeframe/tick data.
-- Do not report results as verified unless the exact code, input settings, data period, and execution assumptions are recorded.
+- If one M1 candle touches multiple relevant prices (entry, stop, or trailing stop), define conservative ordering or use lower-timeframe/tick data.
+- Do not report results as verified unless exact code version, parameters, data period, and execution assumptions are recorded.
 
-## Open definitions (do not invent)
-- Exact mathematical definition of the required one-candle breakout "sustain" condition, if different from simply completing a full M1 candle beyond PDH/PDL.
-- Whether the two setup candles must be consecutive and how dojis/other-colour candles are handled.
+## Open definitions — do not invent
+- Exact mathematical definition of the one-complete-candle breakout sustain condition; current baseline interprets it as a full M1 candle closing beyond PDH/PDL.
+- Whether a failed confirmation candle invalidates only that setup or resets the breakout state; current baseline requires the immediately following candle to trigger.
+- Treatment of dojis and intervening opposite-colour candles.
 - Exact trailing-SL formula, activation threshold, and step.
-- Exact hybrid-SL formula and whether it belongs to the baseline or a separate test.
+- Exact hybrid-SL formula and whether it belongs to baseline or a separate test.
 - Exact daily reset/timezone and broker server-time mapping.
+- Whether one-trade-per-day means one attempted setup or one filled trade; current script limits filled trades to one per day.
 
-## Repository status at time of documentation
-- The repository contains the XAUUSD M1 CSV and README.
-- No existing EA/algo source file was found in the repository listing.
-- The original complete source code from earlier chats is not available in the current working context, so no code has been fabricated or represented as saved.
+## Repository inventory
+- `xauusd-M1-Data-2024-2026.csv` — historical data file.
+- `DQRS_Backtest.py` — recreated baseline Python script, not recovered original source and not yet fully validated.
+- `BACKTEST-ASSUMPTIONS.md` — execution assumptions and validation checklist.
+- `README.md` — project usage.
+- The user's MT5 EA V2.2 source was previously identified as saved separately in ChatGPT Library, but it is not currently present in this GitHub repository. Do not claim otherwise.
