@@ -1,48 +1,53 @@
 # DQRS — Strategy Specification
 
-Status: strategy rules documented from the user's latest confirmed instructions. This file is a rules/specification record, not a claim that a fully validated executable backtest or MT5 EA source is present.
+Status: documented from the user's confirmed strategy instructions and prior project decisions. This is a specification, NOT an executable/verified source-code file or a completed backtest report.
 
-## Market and timeframe
-- Instrument: XAUUSD (Gold).
+## Instrument and chart
+- Market: XAUUSD (Gold).
 - Signal timeframe: M1.
-- Reference levels: Previous Day High (PDH) and Previous Day Low (PDL).
-- Strategy name: DQRS / Previous Daily Candle Breakout & Reversal.
+- Daily reference levels: Previous Day High (PDH) and Previous Day Low (PDL).
+- Project name: DQRS — Previous Daily Candle Breakout & Reversal.
 
-## BUY setup
-1. Price breaks below the Previous Day Low (PDL).
-2. After the breakout, wait for a strong bullish (green) M1 candle. It may form anywhere after the breakout; the user has not specified a minimum candle-size threshold.
-3. Only the immediately following M1 candle is eligible as confirmation.
-4. Enter BUY when that next candle breaks the high of the bullish setup candle.
-5. Stop-loss: the swing low of the bullish setup candle.
-6. Take-profit reference: nearest swing high.
+## SELL sequence
+1. Price breaks above the previous day's high (PDH).
+2. Price must sustain above the breakout level for one complete M1 candle.
+3. Wait for the first bearish (red) M1 candle after that sustained breakout.
+4. The immediately following M1 candle is the second red/confirmation candle.
+5. Trigger SELL as soon as the second red candle breaks the first red candle's low.
+6. Initial stop-loss: high of the first red candle.
 
-Cancellation: cancel the BUY setup if the confirmation candle breaks the bullish setup candle's low first, before breaking its high.
+## BUY sequence (mirror of SELL)
+1. Price breaks below the previous day's low (PDL).
+2. Price must sustain below the breakout level for one complete M1 candle.
+3. Wait for the first bullish (green) M1 candle after that sustained breakout.
+4. The immediately following M1 candle is the second bullish/confirmation candle.
+5. Trigger BUY as soon as the second bullish candle breaks the first bullish candle's high.
+6. Initial stop-loss: low of the first bullish candle.
 
-## SELL setup
-1. Price breaks above the Previous Day High (PDH).
-2. After the breakout, wait for a strong bearish (red) M1 candle. It may form anywhere after the breakout; the user has not specified a minimum candle-size threshold.
-3. Only the immediately following M1 candle is eligible as confirmation.
-4. Enter SELL when that next candle breaks the low of the bearish setup candle.
-5. Stop-loss: the swing high of the bearish setup candle.
-6. Take-profit reference: nearest swing low.
+## User-confirmed implementation preferences
+- Keep the strategy pure to the user's logic. Do not add ATR or unrelated indicators/filters.
+- User requested one setup / one trade per day for the relevant backtest workflow.
+- Include adjustable initial SL and trailing-SL settings as inputs.
+- Trailing stop should be able to follow a favorable move and protect open profit; exact trailing formula/step must be taken from the agreed code or explicitly confirmed, not guessed.
+- Re-entry protection: after an SL or trailing SL is hit, do not take another entry from the same PDH/PDL level if price later breaks that same level again.
+- User discussed testing hybrid SL and trailing/risk-reward trailing behavior; preserve those as experiment variants, not as silently merged baseline rules.
+- No trading session restriction has been confirmed.
 
-Cancellation: cancel the SELL setup if the confirmation candle breaks the bearish setup candle's high first, before breaking its low.
+## Backtest/data notes
+- Intended data: XAUUSD M1 OHLC CSV covering 2024–2026, stored in this repository.
+- Keep the CSV unchanged. Store code, documentation, and result files separately.
+- A reproducible test must state spread, commission, slippage, timezone/day-boundary, position sizing, and intrabar fill assumptions.
+- If a single M1 candle touches both entry trigger and invalidation/SL levels, define a conservative execution rule or use lower-timeframe/tick data.
+- Do not report results as verified unless the exact code, input settings, data period, and execution assumptions are recorded.
 
-## Confirmed constraints
-- Confirmation must be on the immediately next candle only. Do not allow a later candle to confirm the setup.
-- The strong candle has no user-defined numerical size/body threshold yet.
-- The breakout can occur at any point; no session restriction has been specified.
-- The user previously requested one setup / one trade per day for the backtest workflow. Keep this as a test constraint unless the user changes it.
-- Do not add ATR or unrelated indicators/filters unless the user explicitly asks.
-- Preserve the original OHLC CSV data in the repository; do not overwrite or rename it.
+## Open definitions (do not invent)
+- Exact mathematical definition of the required one-candle breakout "sustain" condition, if different from simply completing a full M1 candle beyond PDH/PDL.
+- Whether the two setup candles must be consecutive and how dojis/other-colour candles are handled.
+- Exact trailing-SL formula, activation threshold, and step.
+- Exact hybrid-SL formula and whether it belongs to the baseline or a separate test.
+- Exact daily reset/timezone and broker server-time mapping.
 
-## Still needs an explicit definition before an exact executable backtest can be considered faithful
-- Mechanical definition of "strong" candle (currently discretionary).
-- Mechanical swing-high / swing-low detection and the exact "nearest swing" target rule.
-- Whether a trade may be entered if the confirmation candle touches both trigger and invalidation levels within the same M1 bar (requires tick data or a conservative bar-order rule).
-- Position sizing, spread, commission, slippage, and precise daily reset/timezone rules for a reproducible performance test.
-
-## Repository notes
-- The repository currently contains the XAUUSD M1 CSV data file and README.
-- No existing strategy source-code file was present in the repository when this specification was added.
-- Do not represent this specification as a completed or verified backtest result.
+## Repository status at time of documentation
+- The repository contains the XAUUSD M1 CSV and README.
+- No existing EA/algo source file was found in the repository listing.
+- The original complete source code from earlier chats is not available in the current working context, so no code has been fabricated or represented as saved.
